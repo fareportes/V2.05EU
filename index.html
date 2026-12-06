@@ -4,387 +4,165 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Carga Masiva Proximos a V - Sistema de Gestión</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         :root {
-            --primary-color: #0056b3;
-            --secondary-color: #28a745;
-            --dark-color: #333;
-            --light-color: #f8f9fa;
-            --border-color: #dee2e6;
+            --primary-color: #0f6b63;
+            --primary-strong: #0b514b;
+            --secondary-color: #2f7d4f;
+            --dark-color: #1c2b2a;
+            --light-color: #eef2f1;
+            --border-color: #dce3e1;
+            --ink: #14302f;
+            --paper: #f4f6f5;
+            --muted: #5e6f6d;
+            --warn: #b45309;
+            --warn-bg: #fef3e2;
+            --ok-bg: #e6f4ea;
+            --bad: #b3261e;
+            --bad-bg: #fce9e7;
+            --radius: 8px;
+            --font: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
         }
+        * { box-sizing: border-box; }
+        body { font-family: var(--font); font-size: 15px; line-height: 1.5; background: var(--paper); margin: 0; color: var(--dark-color); }
+        h1, h2, h3 { line-height: 1.25; }
+        :focus-visible { outline: 3px solid rgba(15,107,99,.45); outline-offset: 2px; }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #eef2f7;
-            margin: 0;
-            padding: 0;
-            color: var(--dark-color);
-        }
+        #login-container { width: calc(100% - 32px); max-width: 420px; margin: 12vh auto; background: #fff; padding: 36px 32px 28px; border-radius: 12px; border: 1px solid var(--border-color); border-top: 6px solid var(--ink); box-shadow: 0 12px 32px rgba(20,48,47,.10); }
+        #login-container h2 { text-align: left; font-size: 1.6em; margin: 0 0 4px; color: var(--ink); border: none; padding: 0; }
+        .login-sub { color: var(--muted); margin: 0 0 24px; font-size: .92em; }
+        #login-error { color: var(--bad); margin-top: 12px; font-size: .9em; min-height: 1.2em; }
+        #dashboard { display: none; }
 
-        #login-container {
-            width: 100%;
-            max-width: 400px;
-            margin: 100px auto;
-            background: #fff;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
+        header { background: var(--ink); color: #fff; padding: 14px 32px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+        header h1 { margin: 0; font-size: 1.25em; font-weight: 600; letter-spacing: .01em; }
+        header small { color: #b9cfcc; }
+        .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        header .btn-secondary { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); font-weight: 500; }
+        header .btn-secondary:hover { background: rgba(255,255,255,.12); }
 
-        #dashboard {
-            display: none;
-        }
+        .container { max-width: 1750px; margin: 28px auto; padding: 0 24px; }
+        .grid { display: grid; grid-template-columns: 1fr 2.5fr; gap: 20px; }
+        @media (max-width: 992px) { .grid { grid-template-columns: 1fr; } }
 
-        header {
-            background-color: var(--primary-color);
-            color: white;
-            padding: 15px 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .container {
-            max-width: 1750px;
-            margin: 30px auto;
-            padding: 0 20px;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: 1fr 2.5fr;
-            gap: 20px;
-        }
-
-        .tabs-nav {
-            display: flex;
-            gap: 6px;
-            border-bottom: 2px solid var(--border-color);
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-
-        .tab-btn {
-            width: auto;
-            background: none;
-            color: #555;
-            border: none;
-            border-bottom: 3px solid transparent;
-            border-radius: 6px 6px 0 0;
-            padding: 12px 18px;
-            font-weight: 600;
-            font-size: 0.95em;
-            cursor: pointer;
-        }
-
-        .tab-btn:hover {
-            background-color: #eef2f7;
-            opacity: 1;
-        }
-
-        .tab-btn.active {
-            color: var(--primary-color);
-            border-bottom: 3px solid var(--primary-color);
-            background-color: #eef2f7;
-        }
-
+        .tabs-nav { display: flex; gap: 4px; border-bottom: 1px solid var(--border-color); margin-bottom: 20px; flex-wrap: wrap; }
+        .tab-btn { width: auto; background: none; color: var(--muted); border: none; border-bottom: 3px solid transparent; border-radius: 0; padding: 12px 18px; margin-bottom: -1px; font-weight: 600; font-size: .95em; cursor: pointer; }
+        .tab-btn:hover { color: var(--ink); background: rgba(15,107,99,.06); }
+        .tab-btn.active { color: var(--primary-color); border-bottom-color: var(--primary-color); background: none; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
 
-        .form-grid-responsive {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 0 20px;
-        }
+        .form-grid-responsive { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 20px; }
 
-        .pleca-toggle {
-            display: block;
-            width: 100%;
-            box-sizing: border-box;
-            text-align: center;
-            padding: 12px;
-            margin-bottom: 15px;
-            border: 2px solid #28a745;
-            border-radius: 8px;
-            background-color: #eafbf0;
-            color: #1b5e20;
-            font-weight: bold;
-            font-size: 0.95em;
-            cursor: pointer;
-            transition: background-color 0.15s, color 0.15s;
-        }
+        .card { background: #fff; padding: 24px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 20px; }
+        h2 { margin: 0 0 16px; color: var(--ink); font-size: 1.15em; font-weight: 600; padding-bottom: 12px; border-bottom: 1px solid var(--border-color); }
+        .card h2 + div, .card h2 + form { margin-top: 4px; }
+        #admin-panel h2:not(:first-child) { margin-top: 32px; }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; font-size: .9em; }
+        input, select { width: 100%; padding: 10px 12px; border: 1px solid #c3cfcc; border-radius: 6px; background: #fff; font: inherit; color: inherit; }
+        input:hover, select:hover { border-color: #8aa09c; }
+        input:focus, select:focus { border-color: var(--primary-color); outline: 3px solid rgba(15,107,99,.2); outline-offset: 0; }
+        input[type="checkbox"] { width: auto; accent-color: var(--primary-color); }
+        input[type="file"] { padding: 8px; background: #fff; }
+        select:disabled { background: var(--light-color); color: var(--muted); cursor: not-allowed; font-weight: 600; }
+        .select-interactivo { padding: 6px 8px; font-size: .88em; font-weight: 600; border-radius: 6px; border: 1px solid rgba(0,0,0,.18); cursor: pointer; width: auto; }
 
-        .pleca-toggle:hover {
-            background-color: #d7f5e0;
-        }
+        button { background: var(--primary-color); color: #fff; border: 1px solid transparent; padding: 10px 16px; border-radius: 6px; cursor: pointer; font: inherit; font-weight: 600; width: 100%; transition: background-color .15s; }
+        button:hover { background: var(--primary-strong); }
+        .btn-secondary { background: #fff; color: var(--ink); border-color: #c3cfcc; width: auto; }
+        .btn-secondary:hover { background: var(--light-color); }
+        .btn-success { background: var(--primary-color); }
+        .btn-excel { background: #fff; color: #107c41; border-color: #107c41; margin-bottom: 16px; width: 100%; padding: 12px; }
+        .btn-excel:hover { background: #107c41; color: #fff; }
+        .btn-download-masivo { background: #fff; color: var(--primary-color); border-color: var(--primary-color); margin-bottom: 10px; }
+        .btn-download-masivo:hover { background: var(--primary-color); color: #fff; }
+        .btn-action { padding: 5px 10px; font-size: .85em; width: auto; margin-right: 4px; }
+        .btn-role-toggle { display: inline-block; padding: 5px 12px; font-size: .82em; text-align: center; width: 92px; border: 1px solid transparent; }
+        .btn-role-admin { background: #e3eef5; color: #174b6e; border-color: #c4d9e6; }
+        .btn-role-admin:hover { background: #d3e5f0; }
+        .btn-role-user { background: var(--ok-bg); color: #1d5a37; border-color: #c5e3cf; }
+        .btn-role-user:hover { background: #d6edde; }
+        .btn-role-super { background: var(--bad-bg); color: #7d1a13; border-color: #f2c6c1; }
+        .btn-role-super:hover { background: #f8d9d5; }
+        .btn-password { background: var(--warn-bg); color: #7a3a05; border-color: #f2d6ae; }
+        .btn-password:hover { background: #fbe5c4; }
+        .btn-delete-item { background: #fff; color: var(--bad); border: 1px solid #efc2be; padding: 4px 9px; font-size: .85em; width: auto; }
+        .btn-delete-item:hover { background: var(--bad); color: #fff; }
 
-        .pleca-toggle.activo {
-            background-color: #28a745;
-            color: #fff;
-            border-color: #1e7e34;
-        }
+        .filter-box { background: var(--paper); border: 1px solid var(--border-color); padding: 16px; border-radius: var(--radius); margin-bottom: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1; min-width: 0; gap: 14px; }
 
-        @media (max-width: 992px) {
-            .grid { grid-template-columns: 1fr; }
-        }
+        @media (max-width: 700px) { .filter-box { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .upload-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; align-items: stretch; }
+        .upload-col { display: flex; flex-direction: column; min-width: 0; }
+        .upload-col h2 { font-size: 1em; min-height: 3.1em; display: flex; align-items: flex-end; }
+        .upload-box { flex: 1; background: var(--paper); border: 1px dashed #9db3af; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+        .upload-box > * { margin: 0 !important; }
+        .upload-box input[type="file"] { width: 100% !important; }
+        .btn-download-masivo { margin-bottom: 0; }
+        .pleca-toggle { display: block; width: 100%; text-align: center; padding: 10px 14px; margin-bottom: 14px; border: 1px solid #b7d5c2; border-radius: 6px; background: var(--ok-bg); color: #1d5a37; font-weight: 600; cursor: pointer; }
+        .pleca-toggle:hover { background: #d6edde; }
+        .pleca-toggle.activo { background: var(--secondary-color); color: #fff; border-color: #24633e; }
 
-        .card {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-            margin-bottom: 20px;
-        }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; font-variant-numeric: tabular-nums; }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: middle; font-size: .9em; }
+        th { background: var(--light-color); color: var(--muted); font-weight: 600; border-bottom: 2px solid #c3cfcc; white-space: nowrap; }
+        tbody tr:hover { background: #f7faf9; }
 
-        h2 {
-            margin-top: 0;
-            color: var(--primary-color);
-            border-bottom: 2px solid var(--light-color);
-            padding-bottom: 10px;
-        }
+        .badge { padding: 3px 9px; border-radius: 999px; font-size: .82em; font-weight: 600; display: inline-block; white-space: nowrap; }
+        .badge-date { background: var(--light-color); color: var(--ink); font-size: .9em; padding: 7px 14px; border: 1px solid var(--border-color); }
+        .badge-sucursal { background: var(--ink); color: #fff; border-radius: 4px; }
+        .badge-venta { background: transparent; color: var(--ink); border: 1px solid #c3cfcc; }
+        .badge-recuperable { background: var(--ok-bg); color: #1d5a37; border: 1px solid #c5e3cf; }
+        .badge-irrecuperable { background: var(--bad-bg); color: #8a1c15; border: 1px solid #f2c6c1; }
+        .badge-prioridad-alta { background: var(--bad-bg); color: #8a1c15; border: 1px solid #f2c6c1; }
+        .badge-prioridad-media { background: var(--warn-bg); color: #7a3a05; border: 1px solid #f2d6ae; }
+        .badge-prioridad-baja { background: var(--ok-bg); color: #1d5a37; border: 1px solid #c5e3cf; }
+        .badge-prioridad-na { background: var(--light-color); color: #7b8c89; border: 1px solid var(--border-color); }
 
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: 600;
-        }
-
-        input, select {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            box-sizing: border-box;
-        }
-
-        select:disabled {
-            background-color: #eef2f7;
-            color: #555;
-            cursor: not-allowed;
-            font-weight: 600;
-        }
-
-        .select-interactivo {
-            padding: 6px;
-            font-size: 0.9em;
-            font-weight: bold;
-            border-radius: 4px;
-            border: 1px solid #ccc;
-            cursor: pointer;
-            width: auto;
-        }
-
-        button {
-            background-color: var(--primary-color);
-            color: white;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-weight: bold;
-            width: 100%;
-        }
-
-        button:hover { opacity: 0.9; }
-        .btn-secondary { background-color: #6c757d; width: auto; }
-        .btn-success { background-color: var(--secondary-color); }
-        .btn-excel { background-color: #107c41; color: white; margin-bottom: 15px; width: 100%; font-size: 1.05em; padding: 12px; }
-        .btn-download-masivo { background-color: #2e7d32; color: white; margin-bottom: 10px; width: 100%; font-size: 0.95em; padding: 10px; }
-        .btn-backup { background-color: #7030a0; color: white; margin-bottom: 10px; }
-        
-        .btn-action { padding: 5px 10px; font-size: 0.85em; width: auto; font-weight: bold; margin-right: 4px; border-radius: 4px; }
-        
-        .btn-role-toggle { border: 1px solid transparent; cursor: pointer; display: inline-block; padding: 5px 12px; font-size: 0.85em; font-weight: bold; border-radius: 4px; text-align: center; width: 85px; }
-        .btn-role-admin { background-color: #e3f2fd; color: #0d47a1; border-color: #bbdefb; }
-        .btn-role-admin:hover { background-color: #d0e8fd; }
-        .btn-role-user { background-color: #e8f5e9; color: #1b5e20; border-color: #c8e6c9; }
-        .btn-role-user:hover { background-color: #dcedd5; }
-        .btn-role-super { background-color: #fdecea; color: #7d1a13; border-color: #f5c6c0; }
-        .btn-role-super:hover { background-color: #fbdcd8; }
-
-        .btn-password { background-color: #ffc107; color: #212529; }
-        .btn-password:hover { background-color: #e0a800; }
-        .btn-delete-item { background-color: #dc3545; color: white; padding: 4px 8px; font-size: 0.85em; width: auto; font-weight: bold; border-radius: 4px; border: none; }
-        .btn-delete-item:hover { background-color: #c82333; }
-
-        .filter-box {
-            background-color: #f8f9fa;
-            border: 1px solid var(--border-color);
-            padding: 15px;
-            border-radius: 6px;
-            margin-bottom: 15px;
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 15px;
-        }
-
-        @media (max-width: 768px) {
-            .filter-box { grid-template-columns: 1fr; }
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 15px;
-        }
-
-        th, td {
-            padding: 10px;
-            text-align: left;
-            border-bottom: 1px solid var(--border-color);
-            vertical-align: middle;
-            font-size: 0.92em;
-        }
-
-        th {
-            background-color: var(--light-color);
-            color: var(--dark-color);
-        }
-
-        .badge {
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 0.85em;
-            font-weight: bold;
-            display: inline-block;
-        }
-        .badge-date { background-color: #fff3cd; color: #856404; font-size: 1em; padding: 8px 12px; border: 1px solid #ffeeba; }
-        .badge-sucursal { background-color: #e2f0d9; color: #385723; }
-        .badge-venta { background-color: #e1f5fe; color: #0288d1; border: 1px solid #b3e5fc; }
-        
-        .badge-recuperable { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-        .badge-irrecuperable { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-
-        .badge-prioridad-alta { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-        .badge-prioridad-media { background-color: #fff3cd; color: #856404; border: 1px solid #ffe69c; }
-        .badge-prioridad-baja { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-        .badge-prioridad-na { background-color: #f1f3f5; color: #adb5bd; border: 1px solid #dee2e6; }
-
-        /* ---- Botones de filtro por Prioridad de Irrecuperables a trabajar ---- */
-        .prioridad-filtros { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
+        .prioridad-filtros { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
         .btn-prioridad { flex: 1; min-width: 100px; margin-bottom: 0; }
-        .btn-prioridad.alta { border-color: #dc3545; background-color: #fdecea; color: #721c24; }
-        .btn-prioridad.alta:hover { background-color: #f8d7da; }
-        .btn-prioridad.alta.activo { background-color: #dc3545; color: #fff; border-color: #b02a37; }
-        .btn-prioridad.media { border-color: #ffc107; background-color: #fff8e1; color: #856404; }
-        .btn-prioridad.media:hover { background-color: #ffecb3; }
-        .btn-prioridad.media.activo { background-color: #ffc107; color: #3f2f00; border-color: #d39e00; }
-        .btn-prioridad.baja { border-color: #28a745; background-color: #eafbf0; color: #1b5e20; }
-        .btn-prioridad.baja:hover { background-color: #d7f5e0; }
-        .btn-prioridad.baja.activo { background-color: #28a745; color: #fff; border-color: #1e7e34; }
-        #prioridad-conteo { font-size: 0.85em; color: #555; margin: -8px 0 15px 0; }
+        .btn-prioridad.alta { border-color: #efc2be; background: var(--bad-bg); color: #8a1c15; }
+        .btn-prioridad.alta:hover { background: #f8d9d5; }
+        .btn-prioridad.alta.activo { background: var(--bad); color: #fff; border-color: #8a1c15; }
+        .btn-prioridad.media { border-color: #f2d6ae; background: var(--warn-bg); color: #7a3a05; }
+        .btn-prioridad.media:hover { background: #fbe5c4; }
+        .btn-prioridad.media.activo { background: var(--warn); color: #fff; border-color: #7a3a05; }
+        .btn-prioridad.baja { border-color: #b7d5c2; background: var(--ok-bg); color: #1d5a37; }
+        .btn-prioridad.baja:hover { background: #d6edde; }
+        .btn-prioridad.baja.activo { background: var(--secondary-color); color: #fff; border-color: #24633e; }
+        #prioridad-conteo { font-size: .85em; color: var(--muted); margin: -6px 0 14px; }
 
-        .clickable-product {
-            color: #0056b3;
-            cursor: pointer;
-            text-decoration: underline dashed 1px;
-        }
-        .clickable-product:hover {
-            color: #003d82;
-            background-color: #f0f4f8;
-        }
+        .clickable-product { color: var(--primary-color); cursor: pointer; font-weight: 500; text-decoration: underline dotted 1px; text-underline-offset: 3px; }
+        .clickable-product:hover { color: var(--primary-strong); text-decoration-style: solid; }
 
-        /* ---- Dashboard: Riesgo de Vencimiento con Venta en Otras FA ---- */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-        }
-        @media (max-width: 700px) {
-            .stats-grid { grid-template-columns: 1fr; }
-        }
-        .stat-box {
-            background-color: #f8f9fa;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 15px;
-            text-align: center;
-            cursor: pointer;
-            transition: transform 0.15s, box-shadow 0.15s;
-        }
-        .stat-box:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
-        }
-        .stat-box.active {
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 2px rgba(0,86,179,0.25);
-        }
-        .stat-num {
-            display: block;
-            font-size: 1.9em;
-            font-weight: bold;
-            line-height: 1.2;
-        }
-        .stat-label {
-            font-size: 0.85em;
-            color: #666;
-        }
-        .stat-total .stat-num { color: var(--primary-color); }
-        .stat-pendiente .stat-num { color: #e65100; }
+        /* Resumen de riesgo: tres cifras en una franja, la barra de avance debajo */
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden; }
+        @media (max-width: 700px) { .stats-grid { grid-template-columns: 1fr; } }
+        .stat-box { background: #fff; padding: 18px 22px; text-align: left; cursor: pointer; border-right: 1px solid var(--border-color); border-bottom: 4px solid transparent; transition: background-color .15s; }
+        .stat-box:last-child { border-right: none; }
+        .stat-box:hover { background: var(--paper); }
+        .stat-box.active { background: var(--paper); border-bottom-color: var(--primary-color); }
+        .stat-num { display: block; font-size: 2.4em; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+        .stat-label { font-size: .88em; color: var(--muted); }
+        .stat-total .stat-num { color: var(--ink); }
+        .stat-pendiente .stat-num { color: var(--warn); }
         .stat-trabajado .stat-num { color: var(--secondary-color); }
+        .dash-progreso-track { background: var(--light-color); border-radius: 999px; height: 12px; overflow: hidden; }
+        .dash-progreso-fill { background: var(--secondary-color); height: 100%; width: 0%; border-radius: 999px; transition: width .3s; }
 
-        .dash-progreso-track {
-            background-color: #eef2f7;
-            border-radius: 10px;
-            height: 10px;
-            overflow: hidden;
-        }
-        .dash-progreso-fill {
-            background-color: var(--secondary-color);
-            height: 100%;
-            width: 0%;
-            transition: width 0.3s;
-        }
-
-        .modal {
-            display: none; 
-            position: fixed; 
-            z-index: 1000; 
-            left: 0;
-            top: 0;
-            width: 100%; 
-            height: 100%; 
-            overflow: auto; 
-            background-color: rgba(0,0,0,0.5); 
-            animation: fadeIn 0.3s;
-        }
-
-        .modal-content {
-            background-color: #fff;
-            margin: 10% auto; 
-            padding: 25px;
-            border-radius: 8px;
-            width: 90%;
-            max-width: 550px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-            position: relative;
-        }
-
-        .modal-content h2 { margin-bottom: 15px; }
-
-        .close-modal {
-            color: #aaa;
-            position: absolute;
-            top: 15px;
-            right: 20px;
-            font-size: 28px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .close-modal:hover { color: #333; }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background: rgba(20,48,47,.55); animation: fadeIn .2s; }
+        .modal-content { background: #fff; margin: 8vh auto; padding: 28px; border-radius: 12px; width: 92%; max-width: 560px; box-shadow: 0 20px 48px rgba(0,0,0,.28); position: relative; }
+        .modal-content h2 { margin-bottom: 12px; }
+        .close-modal { color: #8a9c99; position: absolute; top: 14px; right: 20px; font-size: 28px; line-height: 1; cursor: pointer; }
+        .close-modal:hover { color: var(--ink); }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @media (max-width: 600px) { header { padding: 12px 16px; } .container { padding: 0 12px; } .card { padding: 16px; } }
+        @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
     </style>
 </head>
 <body>
@@ -412,7 +190,8 @@
     </div>
 
     <div id="login-container">
-        <h2 style="text-align: center;">Control de Vencidos</h2>
+        <h2>Control de Vencidos</h2>
+        <p class="login-sub">Ingresa con tu usuario para registrar y dar seguimiento a los productos próximos a vencer.</p>
         <div class="form-group">
             <label for="login-user">Usuario:</label>
             <input type="text" id="login-user" placeholder="Ingrese usuario">
@@ -422,18 +201,18 @@
             <input type="password" id="login-pass" placeholder="Ingrese contraseña">
         </div>
         <button onclick="login()">Iniciar Sesión</button>
-        <p id="login-error" style="color: red; text-align: center; margin-top: 10px; font-size: 0.9em;"></p>
+        <p id="login-error"></p>
     </div>
 
     <div id="dashboard">
         <header>
             <div>
-                <h1 style="margin: 0; font-size: 24px;">Sistema de Control de Vencidos</h1>
-                <small>Usuario actual: <span id="current-user-display" style="font-weight: bold;"></span> (<span id="current-role-display"></span>)</small>
+                <h1>Sistema de Control de Vencidos</h1>
+                <small>Usuario actual: <strong id="current-user-display"></strong> (<span id="current-role-display"></span>)</small>
             </div>
-            <div>
-                <button class="btn-secondary" onclick="sincronizarManual()" title="Reemplaza la vista actual con lo que hay guardado en Google Sheets">🔄 Sincronizar</button>
-                <button class="btn-secondary" onclick="cambiarMiContrasena()" title="Cambiar la contraseña de tu propia cuenta">🔑 Cambiar mi Contraseña</button>
+            <div class="header-actions">
+                <button class="btn-secondary" onclick="sincronizarManual()" title="Reemplaza la vista actual con lo que hay guardado en Google Sheets">Sincronizar</button>
+                <button class="btn-secondary" onclick="cambiarMiContrasena()" title="Cambiar la contraseña de tu propia cuenta">Cambiar mi Contraseña</button>
                 <button class="btn-secondary" onclick="logout()">Cerrar Sesión</button>
             </div>
         </header>
@@ -442,7 +221,7 @@
 
             <div class="card" id="dashboard-riesgo-card">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom: 5px;">
-                    <h2 style="margin:0; border:none; padding:0;">📊 Riesgo de Vencimiento con Venta en Otras FA <span id="dash-fa-activa-badge" style="display:none; font-size:0.6em; background-color:#eef2f7; color:var(--primary-color); padding:3px 8px; border-radius:10px; vertical-align:middle;"></span></h2>
+                    <h2 style="margin:0; border:none; padding:0;">Riesgo de vencimiento con venta en otras FA <span id="dash-fa-activa-badge" style="display:none; font-size:0.6em; background-color:var(--light-color); color:var(--primary-color); padding:3px 10px; border-radius:999px; font-weight:500; vertical-align:middle;"></span></h2>
                     <label style="font-size:0.85em; display:flex; align-items:center; gap:6px; cursor:pointer; font-weight: normal;">
                         <input type="checkbox" id="dash-toggle-filtro" onchange="toggleFiltroRiesgoOtraFA()">
                         Mostrar solo estos en la tabla
@@ -478,9 +257,9 @@
             </div>
 
             <div class="tabs-nav" id="tabs-nav">
-                <button type="button" class="tab-btn active" id="tab-btn-registro" onclick="cambiarTab('tab-registro')">📋 Registro y Listado de Productos</button>
-                <button type="button" class="tab-btn" id="tab-btn-carga" onclick="cambiarTab('tab-carga')" style="display:none;">📁 Carga de Archivos</button>
-                <button type="button" class="tab-btn" id="tab-btn-resumen" onclick="cambiarTab('tab-resumen')" style="display:none;">🏢 Resumen por FA</button>
+                <button type="button" class="tab-btn active" id="tab-btn-registro" onclick="cambiarTab('tab-registro')">Registro y listado de productos</button>
+                <button type="button" class="tab-btn" id="tab-btn-carga" onclick="cambiarTab('tab-carga')" style="display:none;">Carga de archivos</button>
+                <button type="button" class="tab-btn" id="tab-btn-resumen" onclick="cambiarTab('tab-resumen')" style="display:none;">Resumen por FA</button>
             </div>
 
             <div id="tab-registro" class="tab-content active">
@@ -542,7 +321,7 @@
 
                 <div>
                     <div id="admin-export-section" style="display: none;">
-                        <button onclick="exportarAReporteExcelAvanzado()" class="btn-excel">📊 Exportar Plan Comercial con Filas Agrupadas (.xls)</button>
+                        <button onclick="exportarAReporteExcelAvanzado()" class="btn-excel">Exportar Plan Comercial con Filas Agrupadas (.xls)</button>
                     </div>
 
                     <div class="card">
@@ -554,7 +333,7 @@
                                 </span>
                             </div>
                             <div>
-                                <span class="badge badge-date">📅 Fecha de Hoy: <strong id="fecha-actual-header"></strong></span>
+                                <span class="badge badge-date">Fecha de hoy: <strong id="fecha-actual-header"></strong></span>
                             </div>
                         </div>
 
@@ -565,7 +344,7 @@
                             </label>
                         </div>
 
-                        <button type="button" id="btn-recuperables-salientes" class="pleca-toggle" onclick="toggleRecuperablesSalientes()" title="Muestra productos Recuperables que están en el mes límite para enviarse según su política (ej: política de 5 meses = se envían cuando faltan 5 meses para vencer). Los que ya tienen menos meses que el plazo ya no se pueden enviar y se excluyen."">
+                        <button type="button" id="btn-recuperables-salientes" class="pleca-toggle" onclick="toggleRecuperablesSalientes()" title="Muestra productos Recuperables que están en el mes límite para enviarse según su política (ej: política de 5 meses = se envían cuando faltan 5 meses para vencer). Los que ya tienen menos meses que el plazo ya no se pueden enviar y se excluyen.">
                             🟢 Recuperables Salientes
                         </button>
                         <div id="aviso-recuperables-fuera-plazo" style="display:none; margin-top:8px; padding:8px 12px; background:#fff3cd; color:#856404; border:1px solid #ffe69c; border-radius:6px; font-size:0.88em;"></div>
@@ -629,6 +408,12 @@
                                         <option value="Cobrado a empleado">Cobrado a empleado</option>
                                     </select>
                                 </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label for="filter-usuario" style="font-size: 0.9em;">Registrado Por:</label>
+                                    <select id="filter-usuario" onchange="actualizarTablaReporte()">
+                                        <option value="">-- Todos --</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
 
@@ -665,17 +450,20 @@
 
             <div id="tab-carga" class="tab-content">
                     <div id="admin-panel" class="card">
-                        <h2>Cargar Políticas de Vencidos (.xlsx)</h2>
-                        <div style="background-color: #fff8e1; padding: 12px; border-radius: 6px; margin-bottom: 20px; border: 1px dashed #ffb300;">
+<div class="upload-row">
+                        <section class="upload-col">
+<h2>Cargar Políticas de Vencidos (.xlsx)</h2>
+                        <div class="upload-box">
                             <label style="font-size:0.85em; font-weight: bold; color:#b78103;">Subir archivo con columnas: <strong>Proveedor</strong>, <strong>Laboratorio</strong> y Observaciones</label>
                             <input type="file" id="politicas-file-input" accept=".xlsx, .xls" style="padding:5px; font-size:0.9em; background: white; border: 1px solid #bdc3c7; width:100%; border-radius:4px; margin-top:5px;">
                             <small id="politicas-status-msg" style="color: #e65100; font-weight: bold; display:block; margin-top: 5px;"></small>
                         </div>
 
-                        <div id="carga-masiva-productos-container">
+                        </section>
+<div id="carga-masiva-productos-container" class="upload-col">
                             <h2>Carga Masiva Proximos a V (.xlsx)</h2>
-                            <div style="background-color: #f0f9eb; padding: 12px; border-radius: 6px; margin-bottom: 20px; border: 1px dashed #67c23a;">
-                                <button type="button" class="btn-download-masivo" onclick="exportarFormatoCargaMasiva()">📥 Descargar Plantilla / Datos (.xlsx)</button>
+                            <div class="upload-box">
+                                <button type="button" class="btn-download-masivo" onclick="exportarFormatoCargaMasiva()">Descargar plantilla / Datos (.xlsx)</button>
                                 <input type="file" id="productos-masivo-file-input" accept=".xlsx, .xls" style="padding:5px; font-size:0.9em; background: white; border: 1px solid #bdc3c7; width:100%; border-radius:4px; margin-top:5px;">
                                 <small id="productos-masivo-status" style="color: #67c23a; font-weight: bold; display:block; margin-top: 5px;"></small>
                                 <small id="carga-masiva-aviso-admin" style="display:none; color:#b78103; font-weight:bold; margin-top:5px;">
@@ -684,25 +472,22 @@
                             </div>
                         </div>
 
-                        <h2>Carga Masiva de Reporte Ventas (.xlsx)</h2>
-                        <div style="background-color: #eaf2f8; padding: 12px; border-radius: 6px; margin-bottom: 20px; border: 1px dashed #2980b9;">
+                        <section class="upload-col">
+<h2>Carga Masiva de Reporte Ventas (.xlsx)</h2>
+                        <div class="upload-box">
                             <input type="file" id="ventas-file-input" accept=".xlsx, .xls" style="padding:5px; font-size:0.9em; background: white; border: 1px solid #bdc3c7; width:100%; border-radius:4px;">
                             <small id="ventas-status-msg" style="color: #27ae60; font-weight: bold; display:block; margin-top: 5px;"></small>
                         </div>
 
-                        <h2>Copia de Seguridad (Backup)</h2>
-                        <div style="background-color: #f8f0fc; padding: 12px; border-radius: 6px; margin-bottom: 20px; border: 1px dashed #b8860b;">
-                            <button onclick="generarBackupSistema()" class="btn-backup">🔒 Generar Backup del Sistema (.json)</button>
-                            <hr style="border: 0; border-top: 1px solid #dee2e6; margin: 10px 0;">
-                            <label for="backup-file-input" style="font-size:0.85em; font-weight: bold; color: #7030a0;">Restaurar desde un Backup (.json):</label>
-                            <input type="file" id="backup-file-input" accept=".json" style="padding:5px; font-size:0.9em; background: white;">
-                        </div>
-
-                        <h2>Cargar Catálogo Oficial (.xlsx)</h2>
-                        <div style="background-color: #f1f3f5; padding: 12px; border-radius: 6px; margin-bottom: 20px; border: 1px dashed #ced4da;">
+                        </section>
+<section class="upload-col">
+<h2>Carga Productos FA (.xlsx)</h2>
+                        <div class="upload-box">
                             <label style="font-size:0.85em; font-weight: bold; color:#555;">Subir Productos FA.xlsx con columnas Nombre y Laboratorio:</label>
                             <input type="file" id="excel-file-input" accept=".xlsx, .xls" style="padding:5px; font-size:0.9em; margin-top:5px;">
                         </div>
+</section>
+</div>
 
                         <h2>Gestión de Usuarios</h2>
                         <form id="user-form" onsubmit="crearUsuario(event)">
@@ -757,7 +542,7 @@
 
             <div id="tab-resumen" class="tab-content">
                 <div class="card" id="dashboard-resumen-fa-card">
-                    <h2 style="margin:0 0 5px 0;">🏢 Resumen por FA (todas las sucursales)</h2>
+                    <h2 style="margin:0 0 5px 0;">Resumen por FA (todas las sucursales)</h2>
                     <p style="color:#666; font-size:0.85em; margin: 0 0 15px 0;">
                         Desglose de productos en riesgo con venta en otras FA, por sucursal de origen, con detalle de cuántas gestiones se han realizado y de qué tipo. Respeta los filtros de Mes Venc., Mes Reg., Política y Estado Gestión (no el de Sucursal, para poder comparar todas). Clic en una fila para filtrar esa FA en el reporte.
                     </p>
@@ -1321,13 +1106,19 @@
 
         // Fuente única de verdad: qué registros puede ver el usuario actual
         // antes de aplicar los filtros de la UI (sucursal/mes/etc).
-        // SuperAdmin: todo. Admin y User: solo los de su FA asignada.
+        // SuperAdmin: todo. Admin: los de su FA asignada. User: solo los de su FA que él mismo registró.
         function obtenerVencidosVisibles() {
             if (!usuarioActual || esSuperUsuario(usuarioActual)) {
                 return [...globalVencidos];
             }
             const faAsignada = (usuarioActual.sucursal || '').toUpperCase();
-            return globalVencidos.filter(item => item.sucursal && String(item.sucursal).toUpperCase() === faAsignada);
+            let propios = globalVencidos.filter(item => item.sucursal && String(item.sucursal).toUpperCase() === faAsignada);
+            // Rol User: solo ve los registros que él mismo creó.
+            if (!esAdminOSuperior(usuarioActual)) {
+                const yo = String(usuarioActual.usuario || '').trim().toLowerCase();
+                propios = propios.filter(item => String(item.usuario || '').trim().toLowerCase() === yo);
+            }
+            return propios;
         }
 
         // Un producto está "en riesgo con venta en otra FA" cuando, según el
@@ -1360,6 +1151,8 @@
             const filtroMesRegActivo = selectMesReg ? selectMesReg.value : '';
             const filtroRecuperacionActivo = selectRecuperacion ? selectRecuperacion.value : '';
             const filtroGestionActivo = selectGestion ? selectGestion.value : '';
+            const selectUsuarioDash = document.getElementById('filter-usuario');
+            const filtroUsuarioActivo = selectUsuarioDash ? selectUsuarioDash.value : '';
 
             if (filtroSucursalActivo !== '') {
                 base = base.filter(item => item.sucursal && String(item.sucursal).toUpperCase() === filtroSucursalActivo.toUpperCase());
@@ -1375,6 +1168,9 @@
             }
             if (filtroGestionActivo !== '') {
                 base = base.filter(item => (item.estadoGestion || 'Pendiente') === filtroGestionActivo);
+            }
+            if (filtroUsuarioActivo !== '') {
+                base = base.filter(item => item.usuario === filtroUsuarioActivo);
             }
 
             base = base.filter(tieneVentaEnOtraFA);
@@ -1436,6 +1232,8 @@
                 if (selectMesReg && selectMesReg.value !== '') partes.push('Reg: ' + selectMesReg.value);
                 if (selectRecuperacion && selectRecuperacion.value !== '') partes.push(selectRecuperacion.value);
                 if (selectGestion && selectGestion.value !== '') partes.push(selectGestion.value);
+                const selUsr = document.getElementById('filter-usuario');
+                if (selUsr && selUsr.value !== '') partes.push('Por: ' + selUsr.value);
 
                 if (partes.length > 0) {
                     badgeFA.innerText = partes.join(' · ');
@@ -1465,6 +1263,8 @@
             if (selectMesReg && selectMesReg.value !== '') base = base.filter(item => item.mesRegistro === selectMesReg.value);
             if (selectRecuperacion && selectRecuperacion.value !== '') base = base.filter(item => item.estadoRecuperacion === selectRecuperacion.value);
             if (selectGestion && selectGestion.value !== '') base = base.filter(item => (item.estadoGestion || 'Pendiente') === selectGestion.value);
+            const selUsrRes = document.getElementById('filter-usuario');
+            if (selUsrRes && selUsrRes.value !== '') base = base.filter(item => item.usuario === selUsrRes.value);
 
             base = base.filter(tieneVentaEnOtraFA);
 
@@ -1561,12 +1361,14 @@
             const filtroMesRegistro = document.getElementById('filter-mes-registro').value;
             const filtroRec = document.getElementById('filter-recuperacion').value;
             const filtroGestion = document.getElementById('filter-estado-gestion').value;
+            const filtroUsuario = document.getElementById('filter-usuario').value;
 
             if (filtroSucursal !== "") lista = lista.filter(item => item.sucursal && String(item.sucursal).toUpperCase() === filtroSucursal.toUpperCase());
             if (filtroMesVenc !== "") lista = lista.filter(item => item.mes && item.mes === filtroMesVenc);
             if (filtroMesRegistro !== "") lista = lista.filter(item => item.mesRegistro && item.mesRegistro === filtroMesRegistro);
             if (filtroRec !== "") lista = lista.filter(item => item.estadoRecuperacion === filtroRec);
             if (filtroGestion !== "") lista = lista.filter(item => (item.estadoGestion || "Pendiente") === filtroGestion);
+            if (filtroUsuario !== "") lista = lista.filter(item => item.usuario === filtroUsuario);
             
             return lista;
         }
@@ -1937,54 +1739,6 @@
             reader.readAsArrayBuffer(file);
         });
 
-        document.getElementById('backup-file-input').addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = async function(evt) {
-                try {
-                    const datosRestaurados = JSON.parse(evt.target.result);
-                    if (datosRestaurados.vencidos && datosRestaurados.usuarios && datosRestaurados.catalogo) {
-                        if (confirm("¿Estás seguro de restaurar este backup?")) {
-                            localStorage.setItem('vencidos', JSON.stringify(datosRestaurados.vencidos));
-                            usuariosCache = datosRestaurados.usuarios;
-                            localStorage.setItem('catalogo_excel_vencidos', JSON.stringify(datosRestaurados.catalogo));
-                            if (datosRestaurados.mapaTop10Ventas) {
-                                await guardarEnCacheVentas(datosRestaurados.mapaTop10Ventas);
-                                mapaTop10Ventas = datosRestaurados.mapaTop10Ventas;
-                            }
-                            if (datosRestaurados.mapaProductosLaboratorios) {
-                                localStorage.setItem('mapa_productos_laboratorios', JSON.stringify(datosRestaurados.mapaProductosLaboratorios));
-                                mapaProductosLaboratorios = datosRestaurados.mapaProductosLaboratorios;
-                            }
-                            if (datosRestaurados.maestroPoliticas) {
-                                localStorage.setItem('maestro_politicas_vencidos', JSON.stringify(datosRestaurados.maestroPoliticas));
-                                maestroPoliticas = datosRestaurados.maestroPoliticas;
-                            }
-                            listadoProductos = datosRestaurados.catalogo;
-                            globalVencidos = datosRestaurados.vencidos;
-                            
-                            globalVencidos.forEach(item => {
-                                item.estadoRecuperacion = evaluarEstadoRecuperacion(item.proveedor, item.laboratorio);
-                            });
-
-                            actualizarTablaReporte(true);
-                            actualizarDatalistEnPantalla();
-                            actualizarSelectProveedores();
-                            actualizarTablaUsuarios();
-                            actualizarMensajeEstadoVentas();
-                            actualizarMensajeEstadoPoliticas();
-                            alert("¡Copia de seguridad restaurada con éxito total!");
-                        }
-                    }
-                } catch (err) {
-                    alert("Error al procesar el archivo.");
-                }
-            };
-            reader.readAsText(file);
-        });
-
         if (localStorage.getItem('catalogo_excel_vencidos')) {
             listadoProductos = JSON.parse(localStorage.getItem('catalogo_excel_vencidos'));
         }
@@ -2126,6 +1880,18 @@
 
         function guardarProducto(e) {
             e.preventDefault();
+            if (!listadoProductos || listadoProductos.length === 0) {
+                const puedeCargar = usuarioActual && esAdminOSuperior(usuarioActual);
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Falta el archivo de Productos FA',
+                    text: puedeCargar
+                        ? 'Carga el archivo de Productos FA en la pestaña "Carga de archivos" antes de registrar un producto.'
+                        : 'Aún no se ha cargado el archivo de Productos FA. Pide a un Admin que lo cargue antes de registrar productos.',
+                    confirmButtonText: 'Entendido'
+                });
+                return;
+            }
             try {
                 let sucursal = document.getElementById('prod-sucursal').value.trim().toUpperCase();
                 const producto = document.getElementById('prod-name').value.trim();
@@ -2175,7 +1941,11 @@
                 localStorage.setItem('vencidos', JSON.stringify(globalVencidos));
                 actualizarSelectProveedores();
                 actualizarTablaReporte(true);
+                // Conservar la sucursal para registrar varios productos seguidos
+                const campoSucursal = document.getElementById('prod-sucursal');
+                const sucursalConservada = campoSucursal.value;
                 document.getElementById('vencidos-form').reset();
+                campoSucursal.value = sucursalConservada;
                 document.getElementById('form-diagnostico-container').style.display = 'none';
                 actualizarBloqueoProveedor('');
 
@@ -2202,42 +1972,53 @@
             });
         }
 
+        // Filtros en cascada: las opciones de cada select se calculan con los
+        // registros que dejan pasar los OTROS filtros activos. Así, al elegir
+        // una Sucursal, Mes Venc., Mes Reg. y Registrado Por solo muestran lo
+        // que existe en esa sucursal (y viceversa).
         function poblarSelectoresFiltros() {
-            const selectSucursal = document.getElementById('filter-sucursal');
-            const selectMesVenc = document.getElementById('filter-mes-venc');
-            const selectMesReg = document.getElementById('filter-mes-registro');
-            
-            if (!selectSucursal || !selectMesVenc || !selectMesReg) return;
-            
-            const valorSucPrevio = selectSucursal.value;
-            const valorMesVencPrevio = selectMesVenc.value;
-            const valorMesRegPrevio = selectMesReg.value;
-            
-            selectSucursal.innerHTML = '<option value="">-- Todas --</option>';
-            selectMesVenc.innerHTML = '<option value="">-- Todos --</option>';
-            selectMesReg.innerHTML = '<option value="">-- Todos --</option>';
-            
-            let sucursalesUnicas = new Set(), mesesVencUnicos = new Set(), mesesRegUnicos = new Set();
-            
-            obtenerVencidosVisibles().forEach(item => {
-                if (item.sucursal) sucursalesUnicas.add(String(item.sucursal).toUpperCase());
-                if (item.mes) mesesVencUnicos.add(item.mes);
-                if (item.mesRegistro) mesesRegUnicos.add(item.mesRegistro);
-            });
-            
-            Array.from(sucursalesUnicas).sort().forEach(suc => {
-                const opt = document.createElement('option'); opt.value = suc; opt.innerText = suc; selectSucursal.appendChild(opt);
-            });
-            ordenarMesesCalendario(Array.from(mesesVencUnicos)).forEach(mes => {
-                const opt = document.createElement('option'); opt.value = mes; opt.innerText = mes; selectMesVenc.appendChild(opt);
-            });
-            ordenarMesesCalendario(Array.from(mesesRegUnicos)).forEach(mes => {
-                const opt = document.createElement('option'); opt.value = mes; opt.innerText = mes; selectMesReg.appendChild(opt);
-            });
-            
-            selectSucursal.value = valorSucPrevio;
-            selectMesVenc.value = valorMesVencPrevio;
-            selectMesReg.value = valorMesRegPrevio;
+            const ids = {
+                sucursal: 'filter-sucursal', mesVenc: 'filter-mes-venc', mesReg: 'filter-mes-registro',
+                usuario: 'filter-usuario', rec: 'filter-recuperacion', gestion: 'filter-estado-gestion'
+            };
+            const el = {};
+            for (const k in ids) el[k] = document.getElementById(ids[k]);
+            if (!el.sucursal || !el.mesVenc || !el.mesReg) return;
+
+            const val = {};
+            for (const k in el) val[k] = el[k] ? el[k].value : '';
+
+            const reglas = {
+                sucursal: it => it.sucursal && String(it.sucursal).toUpperCase() === val.sucursal.toUpperCase(),
+                mesVenc: it => it.mes === val.mesVenc,
+                mesReg: it => it.mesRegistro === val.mesReg,
+                usuario: it => it.usuario === val.usuario,
+                rec: it => it.estadoRecuperacion === val.rec,
+                gestion: it => (it.estadoGestion || 'Pendiente') === val.gestion
+            };
+            const todos = obtenerVencidosVisibles();
+            // Registros que cumplen todos los filtros activos salvo el indicado
+            const baseSin = (excluir) => {
+                const activas = Object.keys(reglas).filter(k => k !== excluir && val[k] !== '' && el[k]);
+                return activas.length ? todos.filter(it => activas.every(k => reglas[k](it))) : todos;
+            };
+            const llenar = (clave, textoTodos, valores, ordenar) => {
+                const sel = el[clave];
+                if (!sel) return;
+                const previo = val[clave];
+                const set = new Set(valores);
+                if (previo !== '') set.add(previo); // la selección actual nunca desaparece
+                const lista = ordenar(Array.from(set));
+                sel.innerHTML = '<option value="">' + textoTodos + '</option>' +
+                    lista.map(v => { const t = String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); return '<option value="' + t + '">' + t + '</option>'; }).join('');
+                sel.value = previo;
+            };
+            const alfa = arr => arr.sort((a, b) => String(a).localeCompare(String(b), 'es'));
+
+            llenar('sucursal', '-- Todas --', baseSin('sucursal').filter(i => i.sucursal).map(i => String(i.sucursal).toUpperCase()), arr => arr.sort());
+            llenar('mesVenc', '-- Todos --', baseSin('mesVenc').filter(i => i.mes).map(i => i.mes), ordenarMesesCalendario);
+            llenar('mesReg', '-- Todos --', baseSin('mesReg').filter(i => i.mesRegistro).map(i => i.mesRegistro), ordenarMesesCalendario);
+            llenar('usuario', '-- Todos --', baseSin('usuario').filter(i => i.usuario).map(i => i.usuario), alfa);
         }
 
         // El check "Mostrar registros de meses anteriores" también debe
@@ -2371,7 +2152,7 @@
             // Los <select> de Sucursal/Mes Venc./Mes Reg. dependen del conjunto
             // completo de datos, no del filtro activo: solo se reconstruyen
             // cuando el llamador avisa que los datos cambiaron.
-            if (recalcularOpciones) poblarSelectoresFiltros();
+            poblarSelectoresFiltros();
 
             const tbody = document.querySelector('#reporte-table tbody');
             listaVisualizacion.sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
@@ -2434,8 +2215,8 @@
                 <tr>
                     <td><span class="badge badge-sucursal">${item.sucursal}</span></td>
                     <td>${productoHTML}</td>
-                    <td><span class="badge" style="background-color: #eaf2f8; color: #2980b9; border: 1px solid #a9cce3; font-weight:bold;">${laboratorioDisplay}</span></td>
-                    <td><span class="badge" style="background-color: #f1f3f5; color: #495057; border: 1px solid #ced4da; font-weight:bold;">${proveedorDisplay}</span></td>
+                    <td>${laboratorioDisplay}</td>
+                    <td>${proveedorDisplay}</td>
                     <td style="font-weight: bold; text-align: center;">${parseInt(item.cantidad).toLocaleString('es-HN')}</td>
                     <td><span class="badge ${badgeEstadoClase}" ${tooltipPolitica} style="cursor:${politicaInfo?'help':'default'};">${estRec.toUpperCase()}${politicaInfo ? ' ℹ️' : ''}</span>${(() => {
                         if ((item.estadoGestion || 'Pendiente') !== 'Pendiente') return '';
@@ -2449,11 +2230,11 @@
                     <td><span class="badge badge-venta">${ventaHistoricaSucursal.toLocaleString('es-HN')}</span></td>
                     <td style="text-align: center;">${prioridadHTML}</td>
                     <td style="text-align: center;">${selectorGestionHTML}</td>
-                    <td><span class="badge" style="background-color: #f1f3f5; color: #495057;">${item.mes}</span></td>
-                    <td><span class="badge" style="background-color: #eef2f7; color: #0056b3;">${item.anio}</span></td>
-                    <td><span class="badge" style="background-color: #ede7f6; color: #4527a0; border: 1px solid #d1c4e9;">🗓️ ${item.mesRegistro || 'Indefinido'}</span></td>
-                    <td><span class="badge" style="background-color: #f8f9fa; color: #6c757d; border: 1px solid #dee2e6;">👤 ${item.usuario}</span></td>
-                    <td><span class="badge" style="background-color: #e8f5e9; color: #1b5e20; border: 1px solid #c8e6c9;">📅 ${item.fechaRegistro}</span></td>
+                    <td>${item.mes}</td>
+                    <td>${item.anio}</td>
+                    <td>${item.mesRegistro || 'Indefinido'}</td>
+                    <td>${item.usuario}</td>
+                    <td>${item.fechaRegistro}</td>
                     ${celdaAcciones}
                 </tr>`);
               } catch (error) {
@@ -2596,18 +2377,6 @@
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob); link.download = "Plan_Rotacion_Comercial_Agrupado.xls";
             document.body.appendChild(link); link.click(); document.body.removeChild(link);
-        }
-
-        function generarBackupSistema() {
-            // Contiene los vencidos de TODAS las FA, así que queda reservado
-            // al Super Usuario (Admin/User solo deben ver/exportar su propia FA).
-            if (!esSuperUsuario(usuarioActual)) {
-                alert("⚠️ Solo un Super Usuario puede generar el backup completo del sistema.");
-                return;
-            }
-            const estructura = { vencidos: globalVencidos, usuarios: usuariosCache, catalogo: listadoProductos, mapaTop10Ventas, mapaProductosLaboratorios, maestroPoliticas };
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(estructura, null, 2));
-            const a = document.createElement('a'); a.setAttribute("href", dataStr); a.setAttribute("download", `Backup_Sistema_Vencidos.json`); a.click();
         }
 
         async function crearUsuario(e) {
