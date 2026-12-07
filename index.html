@@ -94,6 +94,8 @@
         .btn-delete-item { background: #fff; color: var(--bad); border: 1px solid #efc2be; padding: 4px 9px; font-size: .85em; width: auto; }
         .btn-delete-item:hover { background: var(--bad); color: #fff; }
 
+        .btn-borrador { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: #fff; color: var(--ink); border: 1px solid #c3cfcc; border-radius: 8px; font-size: 15px; line-height: 1; cursor: pointer; }
+        .btn-borrador:hover { background: var(--light-color); border-color: #8aa09c; }
         .filter-box { background: var(--paper); border: 1px solid var(--border-color); padding: 16px; border-radius: var(--radius); margin-bottom: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1; min-width: 0; gap: 14px; }
 
         @media (max-width: 700px) { .filter-box { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -159,6 +161,49 @@
         .dash-progreso-track { background: var(--light-color); border-radius: 999px; height: 12px; overflow: hidden; }
         .dash-progreso-fill { background: var(--secondary-color); height: 100%; width: 0%; border-radius: 999px; transition: width .3s; }
 
+        /* Totales de "Productos trasladados": en una fila compacta */
+        #dashboard-traslados-card .stats-grid { display: flex; flex-wrap: wrap; gap: 10px; border: none; border-radius: 0; overflow: visible; }
+        #dashboard-traslados-card .stat-box { display: flex; align-items: baseline; gap: 8px; padding: 6px 14px; border: 1px solid var(--border-color); border-radius: 8px; }
+        #dashboard-traslados-card .stat-box:last-child { border-right: 1px solid var(--border-color); }
+        #dashboard-traslados-card .stat-num { font-size: 1.35em; }
+        #dashboard-traslados-card .stat-label { font-size: .8em; white-space: nowrap; }
+        /* ── Hojas del resumen (una tabla por hoja) ── */
+        .hojas-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+        .hoja-btn { width: auto; background: #fff; color: var(--ink); border: 1px solid var(--border-color); border-radius: 999px; padding: 8px 16px; font-size: .9em; font-weight: 500; }
+        .hoja-btn:hover { background: var(--light-color); }
+        .hoja-btn.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+        /* ── Análisis (Admin): tarjetas y tablas ── */
+        .an-card { background: #fff; border: 1px solid var(--border-color); border-radius: 14px; padding: 22px 24px 18px; min-width: 0; }
+        .an-head h3 { margin: 0; font-size: 1.08em; font-weight: 600; color: var(--ink); }
+        .an-head p { margin: 4px 0 0; max-width: 72ch; font-size: .85em; line-height: 1.5; color: var(--muted); }
+        .an-filtro { display: flex; align-items: center; gap: 10px; margin: 14px 0 2px; }
+        .an-filtro label { margin: 0; color: var(--muted); font-size: .85em; font-weight: 600; }
+        .an-filtro select { width: auto; min-width: 220px; max-width: 100%; padding: 7px 10px; font-size: .9em; }
+        .an-scroll { overflow: auto; max-height: 540px; margin-top: 10px; }
+        .an-table { margin-top: 0; }
+        .an-table th { position: sticky; top: 0; z-index: 1; background: #fff; color: var(--muted); font-size: .78em; font-weight: 600; padding: 9px 12px; border-bottom: 1px solid var(--border-color); }
+        .an-table td { padding: 12px; border-bottom: 1px solid #edf1f0; font-size: .92em; }
+        .an-table tbody tr:last-child td { border-bottom: none; }
+        .an-table tbody tr:hover td { background: #f5faf9; }
+        .an-table .num { text-align: right; }
+        .an-table .mute { color: #9aa8a6; }
+        .an-bar { display: inline-grid; grid-template-columns: 84px 112px; align-items: center; gap: 12px; }
+        .an-bar b { font-weight: 600; text-align: right; }
+        .an-track { display: block; height: 6px; border-radius: 999px; background: #e6eceb; overflow: hidden; }
+        .an-track > i { display: block; height: 100%; border-radius: 999px; background: var(--primary-color); }
+        .an-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .85em; font-weight: 600; background: #eef2f1; color: #3d524f; }
+        .an-pill.warn { background: var(--warn-bg); color: #8a4b06; }
+        /* Tablas de resumen: cifras, montos y encabezados en una sola línea (el contenedor ya tiene scroll horizontal) */
+        #tabla-resumen-meses th, #tabla-resumen-meses td,
+        #tabla-resumen-fa th, #tabla-resumen-fa td,
+        #tabla-registros-usuario th, #tabla-registros-usuario td,
+        #tabla-traslados th, #tabla-traslados td:not(:nth-child(2)) { white-space: nowrap; }
+        #tabla-traslados td:nth-child(2) { min-width: 220px; }
+        #tabla-proveedor th, #tabla-proveedor td { white-space: nowrap; }
+        /* Reporte principal: solo Producto, Laboratorio y Viñeta pueden saltar de línea */
+        #reporte-table td:not(:nth-child(2)):not(:nth-child(3)):not(:nth-child(4)) { white-space: nowrap; }
+        #reporte-table td:nth-child(2) { min-width: 240px; }
+        .stat-num { white-space: nowrap; }
         .rm-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 14px; }
         .rm-barra .seg { margin: 0; }
         .rm-filtros { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -306,8 +351,8 @@
 
             <div class="tabs-nav" id="tabs-nav">
                 <button type="button" class="tab-btn active" id="tab-btn-registro" onclick="cambiarTab('tab-registro')">Registro y listado de productos</button>
-                <button type="button" class="tab-btn" id="tab-btn-carga" onclick="cambiarTab('tab-carga')" style="display:none;">Carga de archivos</button>
                 <button type="button" class="tab-btn" id="tab-btn-resumen" onclick="cambiarTab('tab-resumen')" style="display:none;">Resumen por FA</button>
+                <button type="button" class="tab-btn" id="tab-btn-carga" onclick="cambiarTab('tab-carga')" style="display:none;">Carga de archivos</button>
             </div>
 
             <div class="card dash-compact" id="dashboard-riesgo-card">
@@ -389,7 +434,7 @@
                             </div>
                             <div class="form-group reg-date">
                                 <label for="prod-date">Vencimiento</label>
-                                <input type="date" id="prod-date" required>
+                                <input type="date" id="prod-date" required min="2026-01-01" max="9999-12-31" title="Solo fechas válidas a partir del 01/01/2026">
                             </div>
                             <div class="form-group reg-submit">
                                 <label aria-hidden="true">&nbsp;</label>
@@ -438,7 +483,8 @@
                         <div id="aviso-recuperables-fuera-plazo" style="display:none; margin-top:8px; padding:8px 12px; background:#fff3cd; color:#856404; border:1px solid #ffe69c; border-radius:6px; font-size:0.88em;"></div>
 
                         <div id="admin-filters-container" style="display: none;">
-                            <div class="filter-box">
+                            <div class="filter-box" style="position: relative;">
+                                <button type="button" class="btn-borrador" onclick="limpiarTodosLosFiltros()" title="Quitar todos los filtros" aria-label="Quitar todos los filtros">🧹</button>
                                 <div class="form-group" style="margin-bottom: 0;">
                                     <label for="filter-sucursal" style="font-size: 0.9em;">Sucursal:</label>
                                     <select id="filter-sucursal" onchange="soltarFiltroResumen(); actualizarTablaReporte(true)">
@@ -611,6 +657,13 @@
             </div>
 
             <div id="tab-resumen" class="tab-content">
+                <div class="hojas-nav" id="resumen-hojas" role="tablist" aria-label="Hojas del resumen">
+                    <button type="button" class="hoja-btn" data-hoja="fa" role="tab" onclick="cambiarHojaResumen('fa')">Resumen por FA</button>
+                    <button type="button" class="hoja-btn" data-hoja="meses" role="tab" onclick="cambiarHojaResumen('meses')">Vencimientos por mes</button>
+                    <button type="button" class="hoja-btn" data-hoja="traslados" role="tab" onclick="cambiarHojaResumen('traslados')">Productos trasladados</button>
+                    <button type="button" class="hoja-btn" data-hoja="usuarios" role="tab" onclick="cambiarHojaResumen('usuarios')">Registros por usuario</button>
+                    <button type="button" class="hoja-btn" data-hoja="laboratorio" role="tab" onclick="cambiarHojaResumen('laboratorio')">Laboratorios</button>
+                </div>
                 <div class="card" id="dashboard-resumen-fa-card">
                     <h2 style="margin:0 0 5px 0;">Resumen por FA (todas las sucursales)</h2>
                     <p style="color:#666; font-size:0.85em; margin: 0 0 15px 0;">
@@ -673,7 +726,11 @@
                         <div class="stat-box stat-trabajado" style="cursor:default;"><span class="stat-num" id="tr-kpi-costo">L 0.00</span><span class="stat-label">Costo evitado</span></div>
                     </div>
                     <p id="traslados-por-fa" style="font-size:0.85em; color:var(--muted); margin: 0 0 12px 0;"></p>
-                    <div class="filter-box" style="grid-template-columns: 1fr 1fr auto; align-items:end;">
+                    <div class="filter-box" id="traslados-filtros" style="grid-template-columns: 1fr 1fr auto; align-items:end;">
+                        <div class="form-group" id="traslados-filtro-sucursal-wrap" style="margin-bottom:0; display:none;">
+                            <label for="traslados-filtro-sucursal" style="font-size:0.9em;">Sucursal (FA origen):</label>
+                            <select id="traslados-filtro-sucursal" onchange="actualizarTablaTraslados()"><option value="">-- Todas --</option></select>
+                        </div>
                         <div class="form-group" style="margin-bottom:0;">
                             <label for="traslados-filtro-usuario" style="font-size:0.9em;">Gestionado por:</label>
                             <select id="traslados-filtro-usuario" onchange="actualizarTablaTraslados()"><option value="">-- Todos --</option></select>
@@ -702,6 +759,52 @@
                         </table>
                     </div>
                 </div>
+
+                <div class="card" id="dashboard-registros-usuario-card" style="display:none;">
+                    <h2 style="margin:0 0 5px 0;">Registros por usuario</h2>
+                    <p style="color:#666; font-size:0.85em; margin: 0 0 15px 0;">
+                        Cantidad de productos registrados por cada usuario (y unidades), con cuántos siguen pendientes y cuántos ya tienen gestión. Respeta los filtros del reporte.
+                    </p>
+                    <div style="overflow:auto; max-height:460px;">
+                        <table id="tabla-registros-usuario">
+                            <thead>
+                                <tr>
+                                    <th>Usuario</th>
+                                    <th>FA</th>
+                                    <th style="text-align:right;">Registros</th>
+                                    <th style="text-align:right;">Unidades</th>
+                                    <th style="text-align:right;">Pendientes</th>
+                                    <th style="text-align:right;">Gestionados</th>
+                                    <th style="text-align:right;">% del total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-registros-usuario-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <section class="an-card" id="dashboard-proveedor-card" style="display:none;">
+                        <div class="an-head">
+                            <h3>Laboratorio: dónde se pierde más</h3>
+                            <p>Suma de todos los registros irrecuperables de cada laboratorio, de mayor a menor costo. Es lo que se va a pérdida para la empresa.</p>
+                        </div>
+                        <div class="an-filtro" id="lab-filtro-wrap" style="display:none;">
+                            <label for="lab-filtro-sucursal">Sucursal</label>
+                            <select id="lab-filtro-sucursal" onchange="actualizarAnalisisAdmin()"><option value="">Todas las sucursales</option></select>
+                        </div>
+                        <div class="an-scroll">
+                            <table id="tabla-proveedor" class="an-table">
+                                <thead><tr>
+                                    <th>Laboratorio</th>
+                                    <th class="num">Registros</th>
+                                    <th class="num">Unidades</th>
+                                    <th class="num">Costo</th>
+                                    <th class="num">Pendientes</th>
+                                </tr></thead>
+                                <tbody id="tabla-proveedor-body"></tbody>
+                            </table>
+                        </div>
+                    </section>
             </div>
 
         </div>
@@ -1418,23 +1521,42 @@
             return Object.values(porFA).sort((a, b) => a.fa.localeCompare(b.fa));
         }
 
+        // Hoja (tabla) visible dentro de la pestaña "Resumen por FA".
+        let hojaResumenActiva = 'fa';
+        function cambiarHojaResumen(hoja) {
+            hojaResumenActiva = hoja;
+            actualizarResumenPorFA();
+        }
+
         function actualizarResumenPorFA() {
             const card = document.getElementById('dashboard-resumen-fa-card');
             if (!card) return;
 
-            const cardMeses = document.getElementById('dashboard-resumen-meses-card');
-            const cardTraslados = document.getElementById('dashboard-traslados-card');
-            if (!usuarioActual || !esSuperUsuario(usuarioActual)) {
-                card.style.display = 'none';
-                if (cardMeses) cardMeses.style.display = 'none';
-                if (cardTraslados) cardTraslados.style.display = 'none';
-                return;
-            }
-            card.style.display = 'block';
-            if (cardMeses) cardMeses.style.display = 'block';
-            if (cardTraslados) cardTraslados.style.display = 'block';
+            const cards = {
+                fa: card,
+                meses: document.getElementById('dashboard-resumen-meses-card'),
+                traslados: document.getElementById('dashboard-traslados-card'),
+                usuarios: document.getElementById('dashboard-registros-usuario-card'),
+                laboratorio: document.getElementById('dashboard-proveedor-card')
+            };
+            const esAdm = !!(usuarioActual && esAdminOSuperior(usuarioActual));
+            const esSup = !!(usuarioActual && esSuperUsuario(usuarioActual));
+            // Resumen por FA (todas las sucursales): solo Super Usuario. Las demás hojas: Admin y Super Usuario.
+            const permitidas = !esAdm ? [] : (esSup ? ['fa', 'meses', 'traslados', 'usuarios', 'laboratorio'] : ['meses', 'traslados', 'usuarios', 'laboratorio']);
+            if (!permitidas.includes(hojaResumenActiva)) hojaResumenActiva = permitidas[0] || '';
+            document.querySelectorAll('#resumen-hojas .hoja-btn').forEach(btn => {
+                btn.style.display = permitidas.includes(btn.dataset.hoja) ? 'inline-block' : 'none';
+                const activa = btn.dataset.hoja === hojaResumenActiva;
+                btn.classList.toggle('active', activa);
+                btn.setAttribute('aria-selected', activa ? 'true' : 'false');
+            });
+            Object.keys(cards).forEach(k => { if (cards[k]) cards[k].style.display = (k === hojaResumenActiva) ? 'block' : 'none'; });
+            if (permitidas.length === 0) return;
             actualizarResumenMeses();
             actualizarTablaTraslados();
+            actualizarTablaRegistrosPorUsuario();
+            actualizarAnalisisAdmin();
+            if (!esSup) return;
 
             const filas = calcularResumenPorFA();
             const tbody = document.getElementById('tabla-resumen-fa-body');
@@ -1467,6 +1589,131 @@
                         </td>
                     </tr>`;
             }).join('');
+        }
+
+        // ── Análisis para Admin y Super Usuario ──
+        // Todas respetan los filtros del reporte y el alcance de datos del rol.
+        function _costoRegistro(item, cache) {
+            if (!(item.producto in cache)) cache[item.producto] = costoUnitarioDe(item.producto);
+            const c = cache[item.producto];
+            return (c && c > 0) ? c * (parseInt(item.cantidad) || 0) : null; // null = sin costo cargado
+        }
+        const _fmtN = n => n.toLocaleString('es-HN');
+        const _fmtL = n => 'L\u00A0' + n.toLocaleString('es-HN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const _vacio = (id, cols) => { document.getElementById(id).innerHTML = `<tr><td colspan="${cols}" style="text-align:center; color:#888; padding:14px;">Sin registros para los filtros actuales.</td></tr>`; };
+        const _esPend = i => (i.estadoGestion || 'Pendiente') === 'Pendiente';
+
+        function actualizarAnalisisAdmin() {
+            const base = registrosParaResumen();
+            const cache = {};
+            const regs = base.map(i => ({ it: i, uni: parseInt(i.cantidad) || 0, costo: _costoRegistro(i, cache) }));
+            actualizarTablaProveedorLab(regs);
+        }
+
+        // Celda numérica con barra proporcional (valor / máximo de la tabla)
+        function _celdaBarra(texto, valor, max, color) {
+            const w = max > 0 ? Math.max(valor > 0 ? 3 : 0, Math.round((valor / max) * 100)) : 0;
+            return `<div class="an-bar"><span class="an-track"><i style="width:${w}%;${color ? ' background:' + color + ';' : ''}"></i></span><b>${texto}</b></div>`;
+        }
+        const _pillPend = n => n > 0 ? `<span class="an-pill warn">${_fmtN(n)}</span>` : '<span class="mute">—</span>';
+        const _costoTxt = c => c > 0 ? _fmtL(c) : '<span class="mute">s/d</span>';
+
+        function actualizarTablaProveedorLab(regsTodos) {
+            const body = document.getElementById('tabla-proveedor-body');
+
+            // Filtro por sucursal: solo para el Super Usuario (el Admin ya ve solo su FA).
+            const wrapFiltro = document.getElementById('lab-filtro-wrap');
+            const selSuc = document.getElementById('lab-filtro-sucursal');
+            const veFiltro = !!(usuarioActual && esSuperUsuario(usuarioActual));
+            let sucElegida = '';
+            if (wrapFiltro) wrapFiltro.style.display = veFiltro ? 'flex' : 'none';
+            if (veFiltro && selSuc) {
+                const previa = selSuc.value;
+                const sucursales = Array.from(new Set(regsTodos.map(r => String(r.it.sucursal || '').toUpperCase()).filter(Boolean)))
+                    .sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+                selSuc.innerHTML = '<option value="">Todas las sucursales</option>' +
+                    sucursales.map(f => `<option value="${escaparAtributoHTML(f)}">${escaparAtributoHTML(f)}</option>`).join('');
+                selSuc.value = sucursales.includes(previa) ? previa : '';
+                sucElegida = selSuc.value;
+            }
+
+            // Solo se suman los registros irrecuperables (y los de la sucursal elegida, si hay).
+            const regs = regsTodos.filter(r => (r.it.estadoRecuperacion || 'Irrecuperable') === 'Irrecuperable'
+                && (!sucElegida || String(r.it.sucursal || '').toUpperCase() === sucElegida));
+            if (regs.length === 0) { _vacio('tabla-proveedor-body', 5); return; }
+            const m = new Map();
+            regs.forEach(r => {
+                const lab = String(r.it.laboratorio || 'Sin Politica').trim() || 'Sin Politica';
+                const k = lab.toLowerCase();
+                if (!m.has(k)) m.set(k, { lab, reg: 0, uni: 0, costo: 0, pend: 0 });
+                const x = m.get(k);
+                x.reg++; x.uni += r.uni; x.costo += r.costo || 0; if (_esPend(r.it)) x.pend++;
+            });
+            const lista = Array.from(m.values()).sort((a, b) => b.costo - a.costo || b.uni - a.uni);
+            const maxC = lista.length ? lista[0].costo : 0;
+            const tot = lista.reduce((a, x) => ({ reg: a.reg + x.reg, uni: a.uni + x.uni, costo: a.costo + x.costo, pend: a.pend + x.pend }), { reg: 0, uni: 0, costo: 0, pend: 0 });
+            body.innerHTML = lista.map(x => `<tr>
+                <td style="font-weight:500;">${escaparAtributoHTML(x.lab)}</td>
+                <td class="num">${_fmtN(x.reg)}</td>
+                <td class="num">${_fmtN(x.uni)}</td>
+                <td class="num">${maxC > 0 ? _celdaBarra(_costoTxt(x.costo), x.costo, maxC, 'var(--bad)') : _costoTxt(0)}</td>
+                <td class="num">${_pillPend(x.pend)}</td>
+            </tr>`).join('') + `<tr style="font-weight:600;">
+                <td style="background:var(--light-color);">Total irrecuperable</td>
+                <td class="num" style="background:var(--light-color);">${_fmtN(tot.reg)}</td>
+                <td class="num" style="background:var(--light-color);">${_fmtN(tot.uni)}</td>
+                <td class="num" style="background:var(--light-color);">${_costoTxt(tot.costo)}</td>
+                <td class="num" style="background:var(--light-color);">${_fmtN(tot.pend)}</td>
+            </tr>`;
+        }
+
+        // ── Tabla (Admin y Super Usuario): conteo de registros por usuario ──
+        // Respeta los mismos filtros del reporte y el alcance de datos del rol
+        // (el Admin ve los registros de su FA; el Super Usuario, todos).
+        function actualizarTablaRegistrosPorUsuario() {
+            const body = document.getElementById('tabla-registros-usuario-body');
+            if (!body) return;
+            const fmtN = n => n.toLocaleString('es-HN');
+            const base = registrosParaResumen();
+            if (base.length === 0) {
+                body.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#888; padding:14px;">Sin registros para los filtros actuales.</td></tr>';
+                return;
+            }
+            const porUsuario = new Map();
+            base.forEach(i => {
+                const nombre = String(i.usuario || '').trim() || '(Sin usuario)';
+                const clave = nombre.toLowerCase();
+                if (!porUsuario.has(clave)) porUsuario.set(clave, { nombre, fas: new Set(), registros: 0, unidades: 0, pendientes: 0 });
+                const u = porUsuario.get(clave);
+                u.registros++;
+                u.unidades += parseInt(i.cantidad) || 0;
+                if (i.sucursal) u.fas.add(String(i.sucursal).toUpperCase());
+                if ((i.estadoGestion || 'Pendiente') === 'Pendiente') u.pendientes++;
+            });
+            const lista = Array.from(porUsuario.values())
+                .sort((a, b) => b.registros - a.registros || a.nombre.localeCompare(b.nombre, 'es'));
+            const totReg = lista.reduce((a, u) => a + u.registros, 0);
+            const totUni = lista.reduce((a, u) => a + u.unidades, 0);
+            const totPen = lista.reduce((a, u) => a + u.pendientes, 0);
+            body.innerHTML = lista.map(u => {
+                const pct = totReg > 0 ? (u.registros / totReg) * 100 : 0;
+                return `<tr>
+                    <td style="font-weight:600;">${escaparAtributoHTML(u.nombre)}</td>
+                    <td>${escaparAtributoHTML(Array.from(u.fas).sort().join(', ')) || '<span style="color:#999;">—</span>'}</td>
+                    <td style="text-align:right; font-weight:600;">${fmtN(u.registros)}</td>
+                    <td style="text-align:right;">${fmtN(u.unidades)}</td>
+                    <td style="text-align:right; color:#e65100;">${fmtN(u.pendientes)}</td>
+                    <td style="text-align:right; color:var(--secondary-color);">${fmtN(u.registros - u.pendientes)}</td>
+                    <td style="text-align:right;">${pct.toFixed(1)}%</td>
+                </tr>`;
+            }).join('') + `<tr style="background:var(--light-color); font-weight:600;">
+                    <td>Total</td><td></td>
+                    <td style="text-align:right;">${fmtN(totReg)}</td>
+                    <td style="text-align:right;">${fmtN(totUni)}</td>
+                    <td style="text-align:right;">${fmtN(totPen)}</td>
+                    <td style="text-align:right;">${fmtN(totReg - totPen)}</td>
+                    <td style="text-align:right;">100%</td>
+                </tr>`;
         }
 
         // Registros para las tablas de resumen nuevas. Aplican los filtros del reporte
@@ -1557,7 +1804,7 @@
                 return ya !== yb ? ya - yb : idxMes(a[1].mes) - idxMes(b[1].mes);
             });
             const fmtN = n => n.toLocaleString('es-HN');
-            const fmtL = n => 'L ' + n.toLocaleString('es-HN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const fmtL = n => 'L\u00A0' + n.toLocaleString('es-HN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             const esCosto = modoResumenMeses === 'costo';
             const fmtCelda = esCosto ? fmtL : fmtN;
 
@@ -1755,11 +2002,29 @@
             const body = document.getElementById('tabla-traslados-body');
             if (!body) return;
             const fmtN = n => n.toLocaleString('es-HN');
-            const fmtL = n => 'L ' + n.toLocaleString('es-HN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const fmtL = n => 'L\u00A0' + n.toLocaleString('es-HN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
             let todos = registrosParaResumen('gestion')
                 .filter(i => (i.estadoGestion || 'Pendiente') === 'Traslado a otra FA')
                 .map(i => ({ it: i, d: detalleTraslado(i) }));
+
+            // Filtro por sucursal de origen: solo para el Super Usuario (el Admin ya ve solo su FA).
+            const veFiltroSuc = !!(usuarioActual && esSuperUsuario(usuarioActual));
+            const wrapSuc = document.getElementById('traslados-filtro-sucursal-wrap');
+            const selSuc = document.getElementById('traslados-filtro-sucursal');
+            const cajaFiltros = document.getElementById('traslados-filtros');
+            let sucElegida = '';
+            if (wrapSuc) wrapSuc.style.display = veFiltroSuc ? '' : 'none';
+            if (cajaFiltros) cajaFiltros.style.gridTemplateColumns = veFiltroSuc ? '1fr 1fr 1fr auto' : '1fr 1fr auto';
+            if (veFiltroSuc && selSuc) {
+                const sucPrevia = selSuc.value;
+                const sucursales = Array.from(new Set(todos.map(x => String(x.it.sucursal || '').toUpperCase()).filter(Boolean)))
+                    .sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+                selSuc.innerHTML = '<option value="">-- Todas --</option>' +
+                    sucursales.map(f => `<option value="${escaparAtributoHTML(f)}">${escaparAtributoHTML(f)}</option>`).join('');
+                selSuc.value = sucursales.includes(sucPrevia) ? sucPrevia : '';
+                sucElegida = selSuc.value;
+            }
 
             // Opciones de "Gestionado por" (se conserva la selección)
             const selPor = document.getElementById('traslados-filtro-usuario');
@@ -1773,6 +2038,7 @@
 
             const texto = (document.getElementById('traslados-filtro-texto').value || '').trim().toLowerCase();
             let lista = todos;
+            if (sucElegida) lista = lista.filter(x => String(x.it.sucursal || '').toUpperCase() === sucElegida);
             if (previo) lista = lista.filter(x => x.d.por === previo);
             if (texto) lista = lista.filter(x => String(x.it.producto).toLowerCase().includes(texto) || x.d.destino.toLowerCase().includes(texto));
             lista.sort((a, b) => String(b.d.fecha).localeCompare(String(a.d.fecha)) || String(a.it.sucursal).localeCompare(String(b.it.sucursal)));
@@ -1841,6 +2107,28 @@
             filtroGestionAgrupadoRiesgo = '';
             document.getElementById('dash-toggle-filtro').checked = false;
             actualizarTablaReporte();
+        }
+
+        // Borrador: quita todos los filtros del reporte (selectores, resumen, prioridad,
+        // recuperables salientes, riesgo en otra FA y buscador) y recarga la tabla.
+        function limpiarTodosLosFiltros() {
+            ['filter-sucursal', 'filter-mes-venc', 'filter-mes-registro', 'filter-recuperacion', 'filter-estado-gestion', 'filter-usuario', 'buscador-producto']
+                .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            soltarFiltroResumen();
+
+            filtroPrioridadActivo = '';
+            ['alta', 'baja'].forEach(n => { const b = document.getElementById('btn-prioridad-' + n); if (b) b.classList.remove('activo'); });
+
+            filtroRecuperablesSalientes = false;
+            const bRec = document.getElementById('btn-recuperables-salientes');
+            if (bRec) { bRec.classList.remove('activo'); bRec.innerHTML = '🟢 Recuperables Salientes'; }
+
+            filtroSoloRiesgoOtraFA = false;
+            filtroGestionAgrupadoRiesgo = '';
+            const tog = document.getElementById('dash-toggle-filtro');
+            if (tog) tog.checked = false;
+
+            actualizarTablaReporte(true);
         }
 
         function filtrarLista(lista) {
@@ -2332,9 +2620,10 @@
                 // Pestaña "Carga de Archivos": solo Admin y Super Usuario administran
                 // cargas masivas, catálogo, backups y usuarios.
                 document.getElementById('tab-btn-carga').style.display = esAdminOSuperior(cuenta) ? 'inline-block' : 'none';
-                // Pestaña "Resumen por FA": exclusiva de Super Usuario, igual que la
-                // tarjeta que contiene (comparar todas las sucursales entre sí).
-                document.getElementById('tab-btn-resumen').style.display = esSuperUsuario(cuenta) ? 'inline-block' : 'none';
+                // Pestaña "Resumen por FA": Admin y Super Usuario. Dentro de ella,
+                // la tabla "Resumen por FA" (comparar todas las sucursales) sigue
+                // siendo exclusiva del Super Usuario.
+                document.getElementById('tab-btn-resumen').style.display = esAdminOSuperior(cuenta) ? 'inline-block' : 'none';
                 // Toda sesión nueva arranca en la pestaña de Registro y Listado,
                 // que es la vista de trabajo diario para cualquier rol.
                 cambiarTab('tab-registro');
@@ -2448,6 +2737,21 @@
 
                 if (!sucursal || !producto || !cantidad || !fecha) {
                     alert("Por favor completa todos los campos obligatorios (sucursal, producto, cantidad y fecha).");
+                    return;
+                }
+
+                // La fecha de vencimiento debe ser válida y del año 2026 en adelante.
+                const mFecha = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha);
+                const fechaCheck = mFecha ? new Date(+mFecha[1], +mFecha[2] - 1, +mFecha[3]) : null;
+                const fechaEsReal = fechaCheck && fechaCheck.getFullYear() === +mFecha[1]
+                    && fechaCheck.getMonth() === +mFecha[2] - 1 && fechaCheck.getDate() === +mFecha[3];
+                if (!fechaEsReal) {
+                    alert("⚠️ La fecha de vencimiento no es válida. Verifica día, mes y año.");
+                    return;
+                }
+                if (+mFecha[1] < 2026) {
+                    alert("⚠️ La fecha de vencimiento debe ser del año 2026 en adelante.");
+                    document.getElementById('prod-date').focus();
                     return;
                 }
 
@@ -2792,9 +3096,8 @@
                 selZona.value = '';
                 aviso.style.display = 'none';
                 const chip = (valor, texto, t) => `<button type="button" class="zona-chip" data-zona="${escaparAtributoHTML(valor)}" style="width:auto; margin:0; padding:5px 10px; font-size:0.8em; border-radius:999px; background:#eef2f7; color:#0056b3; border:1px solid #c9d6e6; cursor:pointer;">${escaparAtributoHTML(texto)} · ${t.suc} suc. · vende ${t.venta.toLocaleString('es-HN')}</button>`;
-                const totalTodas = { suc: regs.length, venta: regs.reduce((a, r) => a + (r.quantity || 0), 0) };
                 document.getElementById('modal-zona-chips').innerHTML =
-                    chip('', 'Todas las zonas', totalTodas) + nombresZona.map(z => chip(z, z, zonas[z])).join('') + (sinZona.suc ? chip('__sin', 'Sin zona', sinZona) : '');
+                    nombresZona.map(z => chip(z, z, zonas[z])).join('') + (sinZona.suc ? chip('__sin', 'Sin zona', sinZona) : '');
                 document.querySelectorAll('#modal-zona-chips .zona-chip').forEach(btn => {
                     btn.onclick = () => { selZona.value = btn.dataset.zona; renderTop10Modal(); };
                 });
